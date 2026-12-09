@@ -451,3 +451,94 @@ Choose the appropriate level based on the task's complexity, fragility, and vari
 - Example: Performing database migrations in a specific sequence.
 
 **The main idea:** Match the level of freedom to the task. Don't unnecessarily restrict tasks that allow multiple valid approaches, but provide precise instructions when mistakes are costly or consistency is critical.
+
+## Skill Testing and Evaluation
+
+Skill testing is similar to software testing, but instead of testing only individual functions, we evaluate whether an agent follows the skill's instructions and produces the expected results.
+
+### 1. Define Test Cases
+
+A test case describes a scenario in which the skill should be used.
+
+Each test case contains:
+
+- **Input:** The user query and any provided files.
+- **Expected behavior:** The steps the agent should follow.
+- **Assertions:** Conditions used to determine whether the execution was successful.
+
+Test cases can be documented in a Markdown file (`test-cases.md`), with input files stored separately.
+
+Example:
+
+**Input:**
+"Generate 10 multiple-choice questions from chapter 2 and save them as Markdown."
+
+**Expected behavior:**
+1. Read the correct chapter.
+2. Extract its learning objectives.
+3. Generate 10 multiple-choice questions.
+4. Follow the skill's question-generation guidelines.
+5. Use the Markdown template.
+6. Save the output in the correct directory.
+
+**Assertions:**
+- Output file exists.
+- File has a `.md` extension.
+- Exactly 10 questions were generated.
+- Questions follow the expected structure.
+- Questions are relevant to chapter 2.
+- Output follows the required template.
+
+Create multiple test cases to cover different scenarios, input formats, output formats, and edge cases.
+
+### 2. Execute the Test Cases
+
+For each test case:
+
+1. Start an agent with the skill available.
+2. Provide the test input and user query.
+3. Allow the agent to execute its workflow using the available tools.
+4. Collect its execution trace and generated outputs.
+5. Compare the actual behavior against the expected behavior.
+
+The execution trace can reveal:
+- Which files the agent read.
+- Which tools/scripts it invoked.
+- The order of execution.
+- The arguments passed to tools.
+- Whether it followed the intended workflow.
+
+### 3. Evaluate the Results
+
+There are several ways to evaluate the execution:
+
+| Evaluation method | Example |
+|---|---|
+| Assertions | Exactly 10 questions were generated. |
+| Execution-trace checks | The correct PDF extraction script was invoked. |
+| Output validation | The generated LaTeX compiles successfully. |
+| Human evaluation | Are the questions educationally useful? |
+| LLM-as-a-judge | Does the generated content satisfy a predefined quality rubric? |
+
+Not every requirement can be checked programmatically. Content quality, relevance, and usefulness may require human evaluation or an LLM judge.
+
+### 4. Improve and Retest
+
+If a test fails, investigate the cause and improve the skill instructions, supporting scripts, or workflow.
+
+Run the test suite again to verify that the issue is fixed and that the changes haven't broken previously working scenarios.
+
+### 5. Testing Levels
+
+There are two important testing levels:
+
+- **Script unit tests:** Test individual scripts/functions independently to ensure they work correctly.
+- **Skill workflow tests:** Test whether the agent follows the skill instructions, selects and executes the appropriate tools, and produces the expected results.
+
+For example, a Markdown-to-PDF script can pass its unit tests, while the agent using it might still fail to invoke it when PDF output is requested.
+
+### Main Takeaway
+
+A test case describes what should happen, while an evaluation harness executes the test, collects the execution traces and outputs, and determines whether the expected behavior was achieved.
+
+The goal is to evaluate the complete agent workflow, not just whether the `SKILL.md` instructions are well-written.
