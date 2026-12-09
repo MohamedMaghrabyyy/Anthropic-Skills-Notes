@@ -242,3 +242,212 @@ The goal is to be intentional about what information and capabilities are loaded
 - Subagents = **Who performs an independently delegated task.**
 
 These components are complementary rather than mutually exclusive. A subagent can use skills and tools, including those exposed through MCP, to accomplish its delegated task.
+
+# Creating Skills (Claude)
+
+## Built-in Skills
+
+Claude provides several prebuilt skills for common tasks, including:
+- PDF creation and processing.
+- Word document creation.
+- Excel spreadsheet creation and manipulation.
+- PowerPoint presentation generation.
+
+These skills are available in Claude.ai and can be used automatically when relevant, provided the required capabilities are enabled.
+
+Other example skills are also available and can be toggled on or off.
+
+**Note:** The prebuilt document skills are not available as built-in skills in Claude Code, although custom skills are supported.
+
+### Skill Creator
+
+Anthropic also provides a `skill-creator` skill, which contains detailed instructions, references, and Python scripts that help Claude create, modify, validate, and evaluate skills.
+
+It essentially teaches Claude how to build and improve other skills.
+
+It can be installed separately from Anthropic's skills repository.
+
+## MCP Connections
+
+Claude supports MCP servers for connecting to external systems, data, and tools.
+
+You can:
+- Use existing MCP connections.
+- Connect additional remote MCP servers.
+- Configure locally developed MCP servers.
+
+This allows Claude to access external capabilities and data sources when needed.
+
+## Skill Structure
+
+Every skill must contain a `SKILL.md` file, which consists of two main parts:
+
+1. YAML frontmatter containing metadata.
+2. Markdown body containing the actual instructions.
+
+The skill must be stored inside a directory whose name matches the skill's `name`.
+
+### 1. YAML Frontmatter
+
+The two required fields are:
+
+- **name:** The skill identifier.
+- **description:** Describes what the skill does and when it should be used. This is particularly important because the agent uses it to determine when the skill is relevant.
+
+Example:
+
+```yaml
+---
+name: code-review
+description: >
+  Review code for bugs, security vulnerabilities,
+  performance issues, and maintainability.
+  Use when reviewing pull requests or analyzing
+  existing code.
+---
+```
+
+#### Naming Rules
+
+- Must contain only lowercase letters, numbers, and hyphens.
+- Must not start or end with a hyphen.
+- Must not contain consecutive hyphens.
+- Maximum length: 64 characters.
+- Must match the skill directory name.
+
+#### Description Rules
+
+- Must not be empty.
+- Maximum length: 1024 characters.
+- Should describe both what the skill does and when to use it.
+- Should be specific enough to help the agent identify relevant tasks.
+
+#### Optional Frontmatter Fields
+
+All frontmatter fields are written in YAML format.
+
+| Field | Description |
+|---|---|
+| `license` | Specifies the license governing the skill or references a bundled license file. |
+| `metadata` | Allows additional custom key-value metadata, such as author, version, or category. |
+| `compatibility` | Specifies environment requirements, such as required tools, dependencies, or network access. |
+| `allowed-tools` | Specifies tools that the skill is allowed to use without additional approval. Support varies across agent implementations. |
+
+Example:
+
+```yaml
+---
+name: code-review
+description: Review code for bugs and maintainability.
+license: MIT
+compatibility: Requires Python 3.12 and Git.
+metadata:
+  author: example
+  version: "1.0"
+allowed-tools: Bash(git:*) Read
+---
+```
+
+### 2. Markdown Body
+
+The body contains the actual instructions and workflow.
+
+It should ideally include:
+
+- **Inputs:** What information, files, or parameters the skill expects.
+- **Outputs:** What the skill should produce.
+- **Workflow:** The steps the agent should follow.
+- **Examples:** Examples of expected inputs and outputs.
+- **Constraints:** Important rules and limitations.
+
+There is no strict format requirement for the Markdown body. Structure it according to the complexity and requirements of the skill.
+
+## Additional Resources
+
+A skill can include additional directories alongside `SKILL.md`:
+
+```text
+skill-name/
+│
+├── SKILL.md
+│
+├── scripts/
+│   ├── process.py
+│   └── validate.py
+│
+├── references/
+│   ├── api-documentation.md
+│   └── guidelines.md
+│
+└── assets/
+    ├── template.docx
+    ├── logo.png
+    └── schema.json
+```
+
+### Scripts
+
+Scripts contain executable code that the agent can run when needed.
+
+Guidelines:
+- Clearly specify whether a script is mandatory for the workflow or optional.
+- Document what the script does and how to execute it.
+- Document its dependencies and environment requirements.
+- Explain expected inputs and outputs.
+- Implement proper error handling and meaningful error messages.
+- Prefer scripts for repetitive or deterministic operations where reliability is important.
+
+Scripts can be executed without loading their entire source code into the model's context.
+
+### Assets
+
+Assets contain supporting files needed by the skill.
+
+Examples include:
+- Templates.
+- Logos and icons.
+- Fonts and images.
+- Data files and schemas.
+
+### References
+
+References contain additional documentation and domain knowledge that the agent can load when needed.
+
+Guidelines:
+- Keep references focused and relevant.
+- Reference them explicitly from `SKILL.md`, explaining when the agent should read them.
+- Avoid unnecessary nested directories. Prefer keeping reference files directly inside the `references/` directory (one level deep).
+- For large reference files (over 300 lines), consider including a table of contents.
+- Move detailed documentation into references rather than unnecessarily increasing the size of `SKILL.md`.
+
+## General Best Practices
+
+- **Keep SKILL.md concise:** Ideally, keep it under 500 lines. Move detailed instructions and documentation into references.
+- **Use forward slashes:** Always use `/` in file paths, even on Windows, to maintain portability.
+- **Consistent terminology:** Use the same terms throughout the skill to avoid confusing the agent.
+- **Be concise:** Avoid unnecessary explanations and include only information that helps the agent perform the task.
+- **Break down complex workflows:** Divide complicated workflows into clear, sequential steps.
+- **Separate complex instructions:** If a workflow becomes too complicated, move its detailed instructions into separate reference files or scripts.
+
+## Degrees of Freedom
+
+The degree of freedom determines how specifically the agent is instructed to perform a task.
+
+Choose the appropriate level based on the task's complexity, fragility, and variability.
+
+### High Freedom
+- Use natural-language instructions and general guidelines.
+- Appropriate when multiple approaches are valid and the agent needs to make decisions based on context.
+- Example: Reviewing code and suggesting improvements.
+
+### Medium Freedom
+- Use pseudocode, structured instructions, or scripts with configurable parameters.
+- Appropriate when a preferred approach exists but some variation is acceptable.
+- Example: Generating reports using a predefined structure with configurable sections.
+
+### Low Freedom
+- Use precise instructions, specific scripts, and very limited parameters.
+- Appropriate when operations are fragile, error-prone, or require consistent execution.
+- Example: Performing database migrations in a specific sequence.
+
+**The main idea:** Match the level of freedom to the task. Don't unnecessarily restrict tasks that allow multiple valid approaches, but provide precise instructions when mistakes are costly or consistency is critical.
