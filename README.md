@@ -146,3 +146,99 @@ Instead, skills use **progressive disclosure**:
 4. **Execution:** Scripts can be executed through the agent's available environment when required. Their source code doesn't necessarily need to be loaded into the context.
 
 This allows the agent to access a large amount of domain-specific knowledge without having to load everything into its context window upfront.
+
+# Skills vs. Tools, MCP, and Subagents
+
+These components can be combined to create powerful agentic workflows. Each serves a different purpose, but they complement one another.
+
+## 1. Skills vs. Tools
+
+- **Skills:** Provide specialized knowledge, domain expertise, instructions, and repeatable workflows that teach an agent how to perform a task.
+- **Tools:** Provide the actual capabilities and actions an agent can execute.
+
+We can think of skills as the **blueprint** and tools as the actual instruments used to carry out the work.
+
+For example, a skill could teach an agent how to build a bookshelf, while the tools provide the hammer, saw, and nails.
+
+Skills can also contain scripts that can be executed when needed, making them similar to tools on demand. The agent uses its available execution capabilities (e.g., Bash) to execute these scripts.
+
+Tools can be:
+- Built into the agentic ecosystem.
+- Custom-developed.
+- Provided through MCP servers.
+
+An important distinction is that tool definitions are made available to the model so it knows which actions it can perform, whereas skills use progressive disclosure to load their instructions only when needed.
+
+## 2. Skills vs. MCP
+
+**Model Context Protocol (MCP)** connects agents to external systems, data, and capabilities.
+
+For example:
+- External databases.
+- Google Drive.
+- GitHub.
+- External APIs.
+
+MCP can expose tools, resources, and prompts to the agent.
+
+Skills, on the other hand, provide the instructions and expertise needed to use these capabilities effectively.
+
+A skill can leverage tools provided through MCP to retrieve external data and explain how to process, analyze, or transform that data.
+
+Think of MCP as providing the underlying capabilities and access to external systems, while skills provide the instructions for combining those capabilities into repeatable workflows.
+
+## 3. Subagents
+
+A subagent is an independent agent spawned by a parent agent to handle a delegated task.
+
+Subagents provide several benefits:
+
+- **Context isolation:** Each subagent operates with its own context, reducing the amount of information that needs to occupy the parent agent's context window.
+- **Parallelization:** Multiple subagents can work on independent tasks simultaneously.
+- **Fine-grained permissions:** Subagents can have restricted tool access and specific capabilities.
+- **Specialization:** Subagents can be configured for particular tasks.
+
+Subagents can also access specific skills, allowing them to leverage the same domain expertise and workflows as the main agent.
+
+For example, we could have a specialized Code Reviewer subagent whose responsibility is to analyze a codebase and review its implementation. It could leverage a code-review skill that specifies exactly how we or our company perform code reviews.
+
+## 4. How They Work Together
+
+Consider a Customer Insight Analyzer.
+
+We could have a main agent responsible for orchestrating the workflow, with the following components:
+
+- **MCP:** Connects to external systems and retrieves customer interviews, surveys, and other relevant data.
+- **Subagents:** Analyze different interviews or surveys independently and in parallel, then report their findings to the main agent.
+- **Skills:** Provide the instructions and methodology for categorizing feedback, analyzing interviews, summarizing findings, and producing consistent reports.
+- **Tools:** Provide the actual capabilities required to retrieve, process, analyze, and manipulate the data.
+
+The main agent coordinates everything, delegates tasks when necessary, and combines the results.
+
+## 5. Context Management
+
+All these components help us manage the context window more efficiently.
+
+- **Skills:** Use progressive disclosure to avoid loading all instructions and resources upfront.
+- **MCP:** Provides access to external systems and data without requiring all external data to be included in the initial context.
+- **Subagents:** Isolate tasks in separate contexts, reducing the information that needs to occupy the parent agent's context window.
+
+The goal is to be intentional about what information and capabilities are loaded, when they are loaded, and where the work is performed.
+
+## Summary
+
+| Component | Main Purpose |
+|---|---|
+| Skills | Specialized knowledge, instructions, and repeatable workflows |
+| Tools | Actions and capabilities available to the agent |
+| MCP | Protocol for connecting agents to external systems, data, and capabilities |
+| Subagents | Independent task execution, delegation, and parallelization |
+
+**Mental model:**
+
+- Skills = **How to do something.**
+- Tools = **What actions you can perform.**
+- MCP = **How you connect to external capabilities and data.**
+- Subagents = **Who performs an independently delegated task.**
+
+These components are complementary rather than mutually exclusive. A subagent can use skills and tools, including those exposed through MCP, to accomplish its delegated task.
