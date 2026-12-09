@@ -7,6 +7,8 @@ When an agent acquires a new set of knowledge, procedures, or capabilities that 
 
 A skill is a reusable package of instructions and resources that teaches an agent how to perform a particular task.
 
+Formal definition: Agent skill is a lightweight, open format for extending AI agent capabilities.
+
 ## How Does It Work?
 
 1. Each skill is stored in its own directory.
