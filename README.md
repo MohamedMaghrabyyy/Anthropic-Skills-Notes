@@ -685,3 +685,66 @@ You do not fundamentally need Anthropic's hosted filesystem, Files API, or execu
 If you already have your own file management system, tools, MCP servers, and execution environment, you can use those instead.
 
 **The key architectural decision is determining which responsibilities your application should manage and which ones you want to delegate to the LLM provider.**
+
+# Claude Code: Global Configuration and Subagents
+
+## 1. Global `.claude` Directory
+
+The `~/.claude/` directory contains user-level Claude Code configuration that can be shared across projects and sessions.
+
+- **Global Skills:** Place skills under `~/.claude/skills/` to make them available across projects.
+- **Project Skills:** Place skills under `.claude/skills/` inside a project to make them project-specific.
+- **Global Instructions:** `~/.claude/CLAUDE.md` contains personal instructions and notes that apply across projects and sessions.
+- **Project Instructions:** A project's `CLAUDE.md` contains instructions and context specific to that project.
+
+Note: `CLAUDE.md` provides persistent instructions and context; it is not necessarily a chronological history of previous conversations.
+
+## 2. Subagents in Claude Code
+
+Subagents are specialized agents that Claude can delegate tasks to. Each subagent:
+
+- Runs in its own context window.
+- Has its own system prompt defining its role and behavior.
+- Can have restricted tool access.
+- Can use a specified LLM.
+- Can have particular skills made available to it.
+
+### Creating a Subagent
+
+Use `/agents` to manage subagents. You can create a new agent and choose where to save it:
+
+- **Personal:** Saved under `~/.claude/agents/`, making it available across projects.
+- **Project-specific:** Saved under `.claude/agents/`, making it available within that project.
+
+You can manually configure the agent by specifying:
+
+- Name
+- Description
+- System prompt
+- Tools to make available
+- Skills to make available
+- Model to use
+
+Agents can also be defined directly as Markdown files with YAML frontmatter.
+
+### Using a Subagent
+
+You can explicitly ask Claude to delegate a task to a particular subagent.
+
+Example:
+
+> Use the code-reviewer agent to review the authentication module.
+
+Claude can also automatically select a subagent based on its description and the task.
+
+### Important: Context Isolation
+
+Subagents operate in separate context windows rather than automatically inheriting the entire parent conversation. They perform their assigned tasks and return their results to the main agent.
+
+## 3. Key Distinctions
+
+- **Skills:** Define reusable instructions, workflows, and domain knowledge.
+- **Subagents:** Define specialized workers with isolated contexts and configurable capabilities.
+- **Main Agent:** Coordinates the overall task and delegates work to subagents.
+
+Skills and subagents complement each other: a subagent can use a skill to follow a particular workflow while carrying out its specialized task.
